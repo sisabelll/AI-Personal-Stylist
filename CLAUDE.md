@@ -32,3 +32,17 @@ file globs. The brain auto-syncs incrementally on every gstack skill start.
 Run `/sync-gbrain` to force-refresh, `/sync-gbrain --full` for full reindex.
 
 <!-- gstack-gbrain-search-guidance:end -->
+
+## Working Rules
+- **GBrain first.** Before Grep/Glob/reading files to find code or past
+  decisions, query gbrain. While Claude Code is running, `gbrain serve` holds the
+  PGLite lock and the CLI refuses to open the brain, so use the `mcp__gbrain__*`
+  tools (`code_refs`, `code_def`, `code_callers`, `search`, `query`), not the CLI.
+  If a code query returns `status: "not_built"`, the index is missing: say so
+  rather than silently falling back to Grep. `/sync-gbrain --full` cannot build
+  it from inside a live session (same lock); ask the user to run it from a plain
+  terminal with Claude Code closed.
+- **Ponytail for every code check.** Whenever code is checked or reviewed (a
+  diff, a PR, before committing or merging), invoke the `ponytail:ponytail-review`
+  skill alongside the correctness review. For whole-repo checks, use
+  `ponytail:ponytail-audit`.
