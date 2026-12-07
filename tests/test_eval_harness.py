@@ -178,6 +178,8 @@ def test_compare_runs_pairs_samples_and_survives_judge_errors(tmp_path):
     assert len(calls) == 4
 
 
-def test_render_outfit_hides_item_reasons():
-    text = render_outfit(_rec("cand")["recommendation"])
-    assert "cand" in text and "SECRET" not in text
+def test_render_outfit_shows_only_the_clothes():
+    rec = _rec("cand")["recommendation"]
+    rec["styling_rationale"] = {"color_season_fit": "PITCH"}
+    text = render_outfit(rec)
+    assert "cand" in text and "SECRET" not in text and "PITCH" not in text

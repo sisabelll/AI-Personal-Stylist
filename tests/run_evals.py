@@ -178,7 +178,7 @@ JUDGE_MODEL = "gpt-4o-2024-08-06"
 
 JUDGE_SYSTEM = """You are a senior fashion editor judging two outfit recommendations for the same request.
 Decide using the rubric below, applying each criterion's pass test. When criteria conflict, weigh them in
-the order listed. Judge the clothes themselves, not how persuasively they are described.
+the order listed. You see only the garments, so judge them as a stylist would picture them on this person.
 Answer "tie" only if the two outfits are genuinely equivalent.
 Give a one-line reason that names the deciding criterion.
 
@@ -192,14 +192,13 @@ class PairVerdict(BaseModel):
 
 
 def render_outfit(rec: dict) -> str:
-    """Plain-text outfit for the judge: names and categories only (no per-item sales pitch, no ids)."""
+    """Plain-text outfit for the judge: the clothes only. The stylist's rationale and per-item reasons
+    argue the rubric criteria directly, so showing them would reward persuasion over the outfit."""
     lines = []
     for opt in (rec or {}).get("outfit_options") or []:
         lines.append(f"Look: {opt.get('name', '')}")
         for it in opt.get("items") or []:
             lines.append(f"- {it.get('category', '')}: {it.get('item_name', '')}")
-    if rec and rec.get("styling_rationale"):
-        lines.append(f"Rationale: {rec['styling_rationale']}")
     return "\n".join(lines)
 
 
@@ -278,3 +277,72 @@ def compare_runs(baseline_path, candidate_path, client, rubric, cases_by_name, j
         json.dump({"baseline": str(baseline_path), "candidate": str(candidate_path),
                    "summary": summary, "verdicts": verdicts}, f, indent=2, ensure_ascii=False)
     return summary
+
+
+# ---------------------------------------------------------------- CLI
+
+def _print_summary(s: dict) -> None:
+    print(f"\nwin rate {s['win_rate']:.1%}  ({s['wins']} W / {s['losses']} L / {s['ties']} T of {s['n']})"
+          f"   judge={s['judge_model']}")
+    if s["lost"]:
+        print("LOST:")
+        for x in s["lost"]:
+            print(f"  {x['case']} #{x['sample']} — {x['reason']}")
+    if s["skipped"]:
+        print("SKIPPED (both errored):", ", ".join(s["skipped"]))
+    if s["missing"]:
+        print("MISSING from one run:", ", ".join(s["missing"]))
+
+
+def main(argv=None) -> int:
+    import argparse
+
+    from core.config import Config
+    from services.client import OpenAIClient
+
+    ap = argparse.ArgumentParser(prog="python -m tests.run_evals", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    mode = ap.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--snapshot", metavar="USER_ID", help="freeze trend cards + this user's inspiration graph")
+    mode.add_argument("--generate", metavar="LABEL", help="run every golden case through the stylist")
+    mode.add_argument("--compare", nargs=2, metavar=("BASELINE", "CANDIDATE"), help="judge two runs side by side")
+    ap.add_argument("--data", metavar="SNAPSHOT", help="snapshot file to use with --generate")
+    ap.add_argument("--limit", type=int, help="only the first N cases (smoke runs)")
+    ap.add_argument("--samples", type=int, default=2)
+    args = ap.parse_args(argv)
+
+    if args.snapshot:
+        from services.storage import StorageService
+        path = take_snapshot(StorageService(), args.snapshot, OUT_DIR / f"eval_context_{_stamp()}.json")
+        snap = _load(path)["tables"]
+        print(f"saved {path}: {len(snap['trend_cards'])} trend cards, "
+              f"{len(snap['inspiration_knowledge'])} inspiration graph row(s)")
+        return 0
+
+    if not Config.OPENAI_API_KEY:
+        print("OPENAI_API_KEY is not set (.env or environment).")
+        return 1
+    client = OpenAIClient()
+    cases = _load("data/golden_test_cases.json")
+
+    if args.generate:
+        if args.limit:
+            cases = cases[: args.limit]
+        storage, user_id, extra = None, None, {"snapshot": None}
+        if args.data:
+            snap = _load(args.data)
+            storage, user_id = SnapshotStorage(snap), snap["meta"]["user_id"]
+            extra = {"snapshot": Path(args.data).name}
+        path = generate_run(cases, args.generate, client, _load("data/style_rules.json"), samples=args.samples,
+                            storage=storage, user_id=user_id, meta_extra=extra)
+        print(f"saved {path}")
+        return 0
+
+    summary = compare_runs(args.compare[0], args.compare[1], client, _load("data/eval_rubric.json"),
+                           {c["name"]: c for c in cases})
+    _print_summary(summary)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
