@@ -8,6 +8,7 @@ Plan: docs/superpowers/plans/2026-12-07-stylist-eval-harness.md
 import copy
 import json
 import subprocess
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from typing import Literal
@@ -21,8 +22,7 @@ BASE_PROFILE = {"id": "eval", "wear_preference": "Unisex", "preferences": {}}
 
 
 def _load(path):
-    with open(path) as f:
-        return json.load(f)
+    return json.loads(Path(path).read_text())
 
 
 def _git_sha() -> str:
@@ -94,14 +94,8 @@ class SnapshotStorage:
     def __init__(self, snapshot: dict):
         self.supabase = _ReadOnlyDB(snapshot.get("tables", {}))
 
-    def fetch_accepted_revisions(self, *a, **kw):
-        return []
-
-    def fetch_liked_outfits(self, *a, **kw):
-        return []
-
-    def fetch_low_rated_lessons(self, *a, **kw):
-        return []
+    # past-outfit memory stays off: it changes every time the app is used
+    fetch_accepted_revisions = fetch_liked_outfits = fetch_low_rated_lessons = staticmethod(lambda *a, **k: [])
 
     def insert_styling_revision(self, row):
         raise RuntimeError("eval is read-only")
@@ -130,6 +124,13 @@ class _NoCatalog:
         return {}
 
 
+class _NoResearch:
+    """The style-icon researcher web-searches and writes data/knowledge_base.json; keep runs hermetic."""
+
+    def get_profile(self, name):
+        return {}
+
+
 def build_profile(case: dict) -> dict:
     profile = copy.deepcopy(BASE_PROFILE)
     overrides = dict(case.get("profile") or {})
@@ -152,6 +153,7 @@ def generate_run(cases, label, client, style_rules, samples=2, out_dir=OUT_DIR,
             # A fresh manager per sample: _smart_update merges context across sessions.
             manager = manager_cls(client, profile, style_rules, storage=storage, dev_mode=False)
             manager.catalog = _NoCatalog()
+            manager.researcher = _NoResearch()
             try:
                 rec = manager.start_new_session(case["request_context"], case.get("user_query", ""), use_cache=False)
                 case_samples.append({"recommendation": rec})
@@ -235,14 +237,17 @@ def compare_runs(baseline_path, candidate_path, client, rubric, cases_by_name, j
     base_by = {r["case"]: r["samples"] for r in base["results"]}
     cand_by = {r["case"]: r["samples"] for r in cand["results"]}
     missing = sorted(set(base_by) ^ set(cand_by))
+    warnings = [f"{key} differs: baseline={base['meta'].get(key)!r} candidate={cand['meta'].get(key)!r}"
+                for key in ("snapshot", "samples") if base["meta"].get(key) != cand["meta"].get(key)]
 
-    wins = losses = ties = 0
-    lost, skipped, verdicts = [], [], []
+    lost, skipped, judge_errors, verdicts = [], [], [], []
     for name, b_samples in base_by.items():
         if name not in cand_by:
             continue
         case = cases_by_name.get(name, {"name": name})
-        for i, (b, c) in enumerate(zip(b_samples, cand_by[name])):
+        c_samples = cand_by[name]
+        missing += [f"{name}#{i}" for i in range(min(len(b_samples), len(c_samples)), max(len(b_samples), len(c_samples)))]
+        for i, (b, c) in enumerate(zip(b_samples, c_samples)):
             row = {"case": name, "sample": i}
             if "error" in b and "error" in c:
                 skipped.append(f"{name}#{i}")
@@ -254,22 +259,24 @@ def compare_runs(baseline_path, candidate_path, client, rubric, cases_by_name, j
             else:
                 v1 = _safe_judge(judge, client, rubric, case, c["recommendation"], b["recommendation"])
                 v2 = _safe_judge(judge, client, rubric, case, b["recommendation"], c["recommendation"])
-                outcome, reason = case_outcome(v1, v2), v2.reason
                 row.update(candidate_first=v1.model_dump(), baseline_first=v2.model_dump())
+                if v1.reason.startswith("judge error") or v2.reason.startswith("judge error"):
+                    judge_errors.append(f"{name}#{i}")  # not a real tie: keep it out of the win rate
+                    verdicts.append({**row, "outcome": "judge_error"})
+                    continue
+                outcome, reason = case_outcome(v1, v2), v2.reason
             row.update(outcome=outcome, reason=reason)
             verdicts.append(row)
-            if outcome == "win":
-                wins += 1
-            elif outcome == "loss":
-                losses += 1
+            if outcome == "loss":
                 lost.append({"case": name, "sample": i, "reason": reason})
-            else:
-                ties += 1
 
+    count = Counter(v["outcome"] for v in verdicts)
+    wins, losses, ties = count["win"], count["loss"], count["tie"]
     n = wins + losses + ties
     summary = {"n": n, "wins": wins, "losses": losses, "ties": ties,
                "win_rate": (wins + 0.5 * ties) / n if n else 0.0,
-               "lost": lost, "skipped": skipped, "missing": missing, "judge_model": JUDGE_MODEL}
+               "lost": lost, "skipped": skipped, "missing": missing, "judge_errors": judge_errors,
+               "warnings": warnings, "judge_model": JUDGE_MODEL}
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"compare_{base['meta']['label']}_vs_{cand['meta']['label']}_{_stamp()}.json"
@@ -292,6 +299,10 @@ def _print_summary(s: dict) -> None:
         print("SKIPPED (both errored):", ", ".join(s["skipped"]))
     if s["missing"]:
         print("MISSING from one run:", ", ".join(s["missing"]))
+    if s["judge_errors"]:
+        print(f"JUDGE ERRORS ({len(s['judge_errors'])}, excluded from the win rate):", ", ".join(s["judge_errors"]))
+    for w in s["warnings"]:
+        print(f"WARNING: {w} (runs were set up differently; the win rate may measure the setup)")
 
 
 def main(argv=None) -> int:

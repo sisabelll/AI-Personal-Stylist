@@ -18,6 +18,5 @@ snapshots/
 # Claude local settings
 .claude/
 
-# eval runs: only baselines are versioned; snapshots hold personal data
-test_results/*
-!test_results/*_baseline.json
+# eval runs stay local: snapshots and run files can echo the personal inspiration graph
+test_results/

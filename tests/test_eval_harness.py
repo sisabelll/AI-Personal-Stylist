@@ -1,11 +1,8 @@
 import json
 
+from tests.run_evals import _load
+
 RUBRIC_IDS = ["cohesion", "occasion_fit", "aesthetic_fidelity", "color_harmony", "proportion", "point_of_view"]
-
-
-def _load(path):
-    with open(path) as f:
-        return json.load(f)
 
 
 def test_rubric_has_six_criteria_with_pass_tests():
@@ -41,9 +38,11 @@ class FakeManager:
     def __init__(self, client, user_profile, style_rules, storage=None, dev_mode=False):
         FakeManager.instances += 1
         self.profile = user_profile
+        self.researcher = None
 
     def start_new_session(self, request_context, user_query, use_cache=None):
         assert use_cache is False
+        assert self.researcher.get_profile("Phoebe Philo") == {}  # no web search, no knowledge_base.json writes
         if request_context["occasion"] == "boom":
             raise RuntimeError("api down")
         return {"outfit_options": [], "styling_rationale": request_context["occasion"]}
@@ -174,7 +173,8 @@ def test_compare_runs_pairs_samples_and_survives_judge_errors(tmp_path):
         return _always_candidate_wins(client, rubric, case, first, second)
 
     summary = compare_runs(base, cand, client=None, rubric=[], cases_by_name={"x": {"name": "x"}}, judge=judge, out_dir=tmp_path)
-    assert summary["n"] == 2 and summary["wins"] == 1 and summary["ties"] == 1
+    assert summary["n"] == 1 and summary["wins"] == 1 and summary["ties"] == 0
+    assert summary["judge_errors"] == ["x#1"]
     assert len(calls) == 4
 
 
@@ -183,3 +183,21 @@ def test_render_outfit_shows_only_the_clothes():
     rec["styling_rationale"] = {"color_season_fit": "PITCH"}
     text = render_outfit(rec)
     assert "cand" in text and "SECRET" not in text and "PITCH" not in text
+
+
+def test_compare_runs_reports_unpaired_samples_and_setup_mismatch(tmp_path):
+    base = _run(tmp_path, "base", [{"case": "x", "samples": [_rec("base"), _rec("base")]}], samples=2)
+    cand = tmp_path / "cand.json"
+    cand.write_text(json.dumps({"meta": {"label": "cand", "samples": 1, "snapshot": "eval_context_1.json"},
+                                "results": [{"case": "x", "samples": [_rec("cand")]}]}))
+    summary = compare_runs(base, cand, client=None, rubric=[], cases_by_name={}, judge=_always_candidate_wins, out_dir=tmp_path)
+    assert summary["n"] == 1
+    assert summary["missing"] == ["x#1"]
+    assert any("snapshot" in w for w in summary["warnings"])
+    assert any("samples" in w for w in summary["warnings"])
+
+
+def test_eval_runs_are_never_versioned():
+    import subprocess
+    out = subprocess.run(["git", "check-ignore", "test_results/20261213-000000_baseline.json"], capture_output=True, text=True)
+    assert out.returncode == 0, "baseline run files can echo the inspiration graph; keep them out of the public repo"
