@@ -10,6 +10,9 @@ import json
 import subprocess
 from datetime import datetime
 from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel
 
 from workflow.manager import ConversationManager
 
@@ -167,3 +170,111 @@ def generate_run(cases, label, client, style_rules, samples=2, out_dir=OUT_DIR,
     with open(path, "w") as f:
         json.dump({"meta": meta, "results": results}, f, indent=2, ensure_ascii=False, default=str)
     return path
+
+
+# ---------------------------------------------------------------- judge
+
+JUDGE_MODEL = "gpt-4o-2024-08-06"
+
+JUDGE_SYSTEM = """You are a senior fashion editor judging two outfit recommendations for the same request.
+Decide using the rubric below, applying each criterion's pass test. When criteria conflict, weigh them in
+the order listed. Judge the clothes themselves, not how persuasively they are described.
+Answer "tie" only if the two outfits are genuinely equivalent.
+Give a one-line reason that names the deciding criterion.
+
+RUBRIC:
+{rubric}"""
+
+
+class PairVerdict(BaseModel):
+    winner: Literal["A", "B", "tie"]
+    reason: str
+
+
+def render_outfit(rec: dict) -> str:
+    """Plain-text outfit for the judge: names and categories only (no per-item sales pitch, no ids)."""
+    lines = []
+    for opt in (rec or {}).get("outfit_options") or []:
+        lines.append(f"Look: {opt.get('name', '')}")
+        for it in opt.get("items") or []:
+            lines.append(f"- {it.get('category', '')}: {it.get('item_name', '')}")
+    if rec and rec.get("styling_rationale"):
+        lines.append(f"Rationale: {rec['styling_rationale']}")
+    return "\n".join(lines)
+
+
+def judge_pair(client, rubric, case, first, second) -> PairVerdict:
+    rubric_text = "\n".join(f"{i}. {c['name']}: {c['pass_test']}" for i, c in enumerate(rubric, 1))
+    user = (
+        f"REQUEST CONTEXT: {json.dumps(case.get('request_context', {}), ensure_ascii=False)}\n"
+        f"USER SAID: {case.get('user_query', '')}\n"
+        f"USER PROFILE: {json.dumps(case.get('profile', {}), ensure_ascii=False)}\n\n"
+        f"OUTFIT A:\n{render_outfit(first)}\n\nOUTFIT B:\n{render_outfit(second)}"
+    )
+    return client.structured(model=JUDGE_MODEL, system=JUDGE_SYSTEM.format(rubric=rubric_text),
+                             user=user, response_model=PairVerdict, temperature=0)
+
+
+def case_outcome(v1: PairVerdict, v2: PairVerdict) -> str:
+    """v1 has the candidate as A, v2 has it as B. Only an order-consistent verdict counts."""
+    if v1.winner == "A" and v2.winner == "B":
+        return "win"
+    if v1.winner == "B" and v2.winner == "A":
+        return "loss"
+    return "tie"
+
+
+def _safe_judge(judge, client, rubric, case, first, second) -> PairVerdict:
+    try:
+        return judge(client, rubric, case, first, second)
+    except Exception as e:
+        return PairVerdict(winner="tie", reason=f"judge error: {type(e).__name__}: {e}")
+
+
+def compare_runs(baseline_path, candidate_path, client, rubric, cases_by_name, judge=judge_pair, out_dir=OUT_DIR) -> dict:
+    base, cand = _load(baseline_path), _load(candidate_path)
+    base_by = {r["case"]: r["samples"] for r in base["results"]}
+    cand_by = {r["case"]: r["samples"] for r in cand["results"]}
+    missing = sorted(set(base_by) ^ set(cand_by))
+
+    wins = losses = ties = 0
+    lost, skipped, verdicts = [], [], []
+    for name, b_samples in base_by.items():
+        if name not in cand_by:
+            continue
+        case = cases_by_name.get(name, {"name": name})
+        for i, (b, c) in enumerate(zip(b_samples, cand_by[name])):
+            row = {"case": name, "sample": i}
+            if "error" in b and "error" in c:
+                skipped.append(f"{name}#{i}")
+                continue
+            if "error" in b:
+                outcome, reason = "win", f"baseline errored: {b['error']}"
+            elif "error" in c:
+                outcome, reason = "loss", f"candidate errored: {c['error']}"
+            else:
+                v1 = _safe_judge(judge, client, rubric, case, c["recommendation"], b["recommendation"])
+                v2 = _safe_judge(judge, client, rubric, case, b["recommendation"], c["recommendation"])
+                outcome, reason = case_outcome(v1, v2), v2.reason
+                row.update(candidate_first=v1.model_dump(), baseline_first=v2.model_dump())
+            row.update(outcome=outcome, reason=reason)
+            verdicts.append(row)
+            if outcome == "win":
+                wins += 1
+            elif outcome == "loss":
+                losses += 1
+                lost.append({"case": name, "sample": i, "reason": reason})
+            else:
+                ties += 1
+
+    n = wins + losses + ties
+    summary = {"n": n, "wins": wins, "losses": losses, "ties": ties,
+               "win_rate": (wins + 0.5 * ties) / n if n else 0.0,
+               "lost": lost, "skipped": skipped, "missing": missing, "judge_model": JUDGE_MODEL}
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / f"compare_{base['meta']['label']}_vs_{cand['meta']['label']}_{_stamp()}.json"
+    with open(out, "w") as f:
+        json.dump({"baseline": str(baseline_path), "candidate": str(candidate_path),
+                   "summary": summary, "verdicts": verdicts}, f, indent=2, ensure_ascii=False)
+    return summary

@@ -116,3 +116,68 @@ def test_manager_reads_inspiration_from_snapshot():
     m = ConversationManager(None, {"id": "u1", "preferences": {}}, {}, storage=SnapshotStorage(SNAP), dev_mode=False)
     ctx = m._get_inspiration_context()
     assert ctx["similar_icons"] == ["Phoebe Philo"] and ctx["seed_brands"] == ["The Row"]
+
+
+# ---- Task 3: judge ----
+from tests.run_evals import PairVerdict, case_outcome, compare_runs, render_outfit  # noqa: E402
+
+
+@pytest.mark.parametrize("w1,w2,expected", [
+    ("A", "B", "win"), ("B", "A", "loss"), ("A", "A", "tie"), ("tie", "B", "tie"),
+])
+def test_case_outcome_requires_agreement_across_orders(w1, w2, expected):
+    assert case_outcome(PairVerdict(winner=w1, reason=""), PairVerdict(winner=w2, reason="")) == expected
+
+
+def _rec(tag):
+    return {"recommendation": {"outfit_options": [{"name": tag, "items": [{"category": "top", "item_name": tag, "reason": "SECRET"}]}],
+                               "styling_rationale": tag}}
+
+
+def _run(tmp_path, label, results, samples=1):
+    p = tmp_path / f"{label}.json"
+    p.write_text(json.dumps({"meta": {"label": label, "samples": samples}, "results": results}))
+    return p
+
+
+def _always_candidate_wins(client, rubric, case, first, second):
+    return PairVerdict(winner="A" if "cand" in render_outfit(first) else "B", reason="cand better")
+
+
+def test_compare_runs_scores_errors_and_missing(tmp_path):
+    err = {"error": "boom"}
+    base = _run(tmp_path, "base", [{"case": "x", "samples": [_rec("base")]}, {"case": "y", "samples": [_rec("base")]},
+                                   {"case": "z", "samples": [err]}, {"case": "q", "samples": [err]},
+                                   {"case": "only_base", "samples": [_rec("base")]}])
+    cand = _run(tmp_path, "cand", [{"case": "x", "samples": [_rec("cand")]}, {"case": "y", "samples": [err]},
+                                   {"case": "z", "samples": [_rec("cand")]}, {"case": "q", "samples": [err]},
+                                   {"case": "only_cand", "samples": [_rec("cand")]}])
+    cases = {n: {"name": n, "request_context": {}, "user_query": ""} for n in "xyzq"}
+    summary = compare_runs(base, cand, client=None, rubric=[], cases_by_name=cases, judge=_always_candidate_wins, out_dir=tmp_path)
+    assert summary["wins"] == 2 and summary["losses"] == 1
+    assert summary["skipped"] == ["q#0"]
+    assert sorted(summary["missing"]) == ["only_base", "only_cand"]
+    assert summary["n"] == 3 and summary["win_rate"] == pytest.approx(2 / 3)
+    assert summary["lost"][0]["case"] == "y"
+    assert list(tmp_path.glob("compare_base_vs_cand_*.json"))
+
+
+def test_compare_runs_pairs_samples_and_survives_judge_errors(tmp_path):
+    base = _run(tmp_path, "base", [{"case": "x", "samples": [_rec("base"), _rec("base")]}], samples=2)
+    cand = _run(tmp_path, "cand", [{"case": "x", "samples": [_rec("cand"), _rec("cand2")]}], samples=2)
+    calls = []
+
+    def judge(client, rubric, case, first, second):
+        calls.append(1)
+        if "cand2" in render_outfit(first) + render_outfit(second):
+            raise ValueError("bad json")
+        return _always_candidate_wins(client, rubric, case, first, second)
+
+    summary = compare_runs(base, cand, client=None, rubric=[], cases_by_name={"x": {"name": "x"}}, judge=judge, out_dir=tmp_path)
+    assert summary["n"] == 2 and summary["wins"] == 1 and summary["ties"] == 1
+    assert len(calls) == 4
+
+
+def test_render_outfit_hides_item_reasons():
+    text = render_outfit(_rec("cand")["recommendation"])
+    assert "cand" in text and "SECRET" not in text
