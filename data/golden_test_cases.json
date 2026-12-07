@@ -20,7 +20,18 @@
         "dress_norm": "stylish but understated"
       }
     },
-    "user_query": "I want to look polished but relaxed."
+    "user_query": "I want to look polished but relaxed.",
+    "profile": {
+      "body_style_essence": "straight",
+      "color_season": "Winter Cool",
+      "aesthetic_keywords": [
+        "Old Money"
+      ]
+    },
+    "tags": {
+      "aesthetic": "quiet luxury",
+      "occasion": "social_evening"
+    }
   },
   {
     "name": "Rainy Date Night",
@@ -43,7 +54,18 @@
         "dress_norm": "casual chic"
       }
     },
-    "user_query": ""
+    "user_query": "",
+    "profile": {
+      "body_style_essence": "wave",
+      "color_season": "Summer Cool",
+      "aesthetic_keywords": [
+        "Minimalist"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Minimalist",
+      "occasion": "social_evening"
+    }
   },
   {
     "name": "Brunch with Boyfriend’s Parents",
@@ -66,7 +88,18 @@
         "dress_norm": "neat and conservative"
       }
     },
-    "user_query": "I want to look nice but not try-hard. No silk blouses because I don't have any."
+    "user_query": "I want to look nice but not try-hard. No silk blouses because I don't have any.",
+    "profile": {
+      "body_style_essence": "natural",
+      "color_season": "Spring Warm",
+      "aesthetic_keywords": [
+        "Preppy"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Preppy",
+      "occasion": "daytime_casual"
+    }
   },
   {
     "name": "Housewarming Party",
@@ -89,7 +122,18 @@
         "dress_norm": "casual but styled"
       }
     },
-    "user_query": "Something comfortable but put-together"
+    "user_query": "Something comfortable but put-together",
+    "profile": {
+      "body_style_essence": "natural",
+      "color_season": "Autumn Warm",
+      "aesthetic_keywords": [
+        "Scandi"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Scandi",
+      "occasion": "social_evening"
+    }
   },
   {
     "name": "Gallery Opening",
@@ -112,7 +156,18 @@
         "dress_norm": "creative and fashion-aware"
       }
     },
-    "user_query": "I want to look interesting, not loud"
+    "user_query": "I want to look interesting, not loud",
+    "profile": {
+      "body_style_essence": "straight",
+      "color_season": "Winter Cool",
+      "aesthetic_keywords": [
+        "Avant-Garde"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Avant-Garde",
+      "occasion": "social_evening"
+    }
   },
   {
     "name": "Museum Day",
@@ -135,7 +190,18 @@
         "dress_norm": "casual"
       }
     },
-    "user_query": "Comfortable but not boring"
+    "user_query": "Comfortable but not boring",
+    "profile": {
+      "body_style_essence": "wave",
+      "color_season": "Summer Cool",
+      "aesthetic_keywords": [
+        "Minimalist"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Minimalist",
+      "occasion": "daytime_casual"
+    }
   },
   {
     "name": "Fashion Pop-Up Event",
@@ -158,7 +224,18 @@
         "dress_norm": "trend-aware"
       }
     },
-    "user_query": "I want to look current but subtle"
+    "user_query": "I want to look current but subtle",
+    "profile": {
+      "body_style_essence": "natural",
+      "color_season": "Autumn Warm",
+      "aesthetic_keywords": [
+        "Streetwear"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Streetwear",
+      "occasion": "daytime_casual"
+    }
   },
   {
     "name": "Work Holiday Party",
@@ -181,7 +258,18 @@
         "dress_norm": "business casual"
       }
     },
-    "user_query": "I don’t want to look overdressed or boring"
+    "user_query": "I don’t want to look overdressed or boring",
+    "profile": {
+      "body_style_essence": "straight",
+      "color_season": "Spring Warm",
+      "aesthetic_keywords": [
+        "Corporate Chic"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Corporate Chic",
+      "occasion": "work"
+    }
   },
   {
     "name": "Casual Friday at Office",
@@ -204,7 +292,18 @@
         "dress_norm": "smart casual"
       }
     },
-    "user_query": "An elevated everyday outfit. I want to wear my new black loafers."
+    "user_query": "An elevated everyday outfit. I want to wear my new black loafers.",
+    "profile": {
+      "body_style_essence": "wave",
+      "color_season": "Winter Cool",
+      "aesthetic_keywords": [
+        "Corporate Chic"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Corporate Chic",
+      "occasion": "work"
+    }
   },
   {
     "name": "Client Dinner",
@@ -227,7 +326,18 @@
         "dress_norm": "business casual"
       }
     },
-    "user_query": "Professional but warm"
+    "user_query": "Professional but warm",
+    "profile": {
+      "body_style_essence": "natural",
+      "color_season": "Summer Cool",
+      "aesthetic_keywords": [
+        "Old Money"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Old Money",
+      "occasion": "work"
+    }
   },
   {
     "name": "Last-Minute Dinner Reservation",
@@ -250,7 +360,18 @@
         "dress_norm": "stylish"
       }
     },
-    "user_query": "I have 20 minutes — help"
+    "user_query": "I have 20 minutes — help",
+    "profile": {
+      "body_style_essence": "straight",
+      "color_season": "Autumn Warm",
+      "aesthetic_keywords": [
+        "Minimalist"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Minimalist",
+      "occasion": "social_evening"
+    }
   },
   {
     "name": "Travel Day Outfit",
@@ -273,7 +394,18 @@
         "dress_norm": "casual"
       }
     },
-    "user_query": "Comfortable but not sloppy"
+    "user_query": "Comfortable but not sloppy",
+    "profile": {
+      "body_style_essence": "wave",
+      "color_season": "Spring Warm",
+      "aesthetic_keywords": [
+        "Athleisure"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Athleisure",
+      "occasion": "travel"
+    }
   },
   {
     "name": "Cold Winter Evening Walk",
@@ -296,7 +428,18 @@
         "dress_norm": "winter casual"
       }
     },
-    "user_query": "Warm without looking bulky"
+    "user_query": "Warm without looking bulky",
+    "profile": {
+      "body_style_essence": "straight",
+      "color_season": "Summer Cool",
+      "aesthetic_keywords": [
+        "Scandi"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Scandi",
+      "occasion": "weather_driven"
+    }
   },
   {
     "name": "Hot but Rainy Summer Night",
@@ -319,7 +462,18 @@
         "dress_norm": "summer casual"
       }
     },
-    "user_query": "I don’t want to look sweaty or overdressed"
+    "user_query": "I don’t want to look sweaty or overdressed",
+    "profile": {
+      "body_style_essence": "wave",
+      "color_season": "Autumn Warm",
+      "aesthetic_keywords": [
+        "Boho"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Boho",
+      "occasion": "weather_driven"
+    }
   },
   {
     "name": "Hot but Not Obvious",
@@ -342,6 +496,527 @@
         "dress_norm": "stylish"
       }
     },
-    "user_query": "I want to look hot but not obvious; no low-cut tops."
+    "user_query": "I want to look hot but not obvious; no low-cut tops.",
+    "profile": {
+      "body_style_essence": "natural",
+      "color_season": "Winter Cool",
+      "aesthetic_keywords": [
+        "Coquette"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Coquette",
+      "occasion": "social_evening"
+    }
+  },
+  {
+    "name": "Library Study Date",
+    "request_context": {
+      "occasion": "study date at a library cafe",
+      "weather": {
+        "temperature_c": 12,
+        "conditions": "overcast",
+        "indoor_outdoor": "mostly indoor"
+      },
+      "preferences": {
+        "vibe": "bookish and moody"
+      },
+      "constraints": {
+        "time_of_day": "afternoon",
+        "activity_level": "sitting, light walking"
+      },
+      "location_context": {
+        "city": "Boston",
+        "dress_norm": "casual campus"
+      }
+    },
+    "user_query": "I want a dark academia look, but not like a costume.",
+    "profile": {
+      "body_style_essence": "wave",
+      "color_season": "Autumn Warm",
+      "aesthetic_keywords": [
+        "Preppy"
+      ]
+    },
+    "tags": {
+      "aesthetic": "dark academia",
+      "occasion": "daytime_casual"
+    }
+  },
+  {
+    "name": "Hike Then Brewery",
+    "request_context": {
+      "occasion": "short hike then a brewery",
+      "weather": {
+        "temperature_c": 14,
+        "conditions": "partly cloudy",
+        "indoor_outdoor": "mostly outdoor"
+      },
+      "preferences": {
+        "vibe": "outdoorsy but cute"
+      },
+      "constraints": {
+        "time_of_day": "daytime",
+        "activity_level": "hiking 3 miles"
+      },
+      "location_context": {
+        "city": "Denver",
+        "dress_norm": "very casual"
+      }
+    },
+    "user_query": "Gorpcore, but cute enough for the brewery after.",
+    "profile": {
+      "body_style_essence": "natural",
+      "color_season": "Spring Warm",
+      "aesthetic_keywords": [
+        "Athleisure"
+      ]
+    },
+    "tags": {
+      "aesthetic": "gorpcore",
+      "occasion": "daytime_casual"
+    }
+  },
+  {
+    "name": "Y2K Birthday Party",
+    "request_context": {
+      "occasion": "friend's 25th birthday party",
+      "weather": {
+        "temperature_c": 20,
+        "conditions": "clear",
+        "indoor_outdoor": "indoor"
+      },
+      "preferences": {
+        "vibe": "fun and nostalgic"
+      },
+      "constraints": {
+        "time_of_day": "night",
+        "activity_level": "dancing"
+      },
+      "location_context": {
+        "city": "Los Angeles",
+        "dress_norm": "dressy casual, playful"
+      }
+    },
+    "user_query": "Give me a Y2K outfit for my friend's birthday.",
+    "profile": {
+      "body_style_essence": "straight",
+      "color_season": "Spring Warm",
+      "aesthetic_keywords": [
+        "Y2K"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Y2K",
+      "occasion": "social_evening"
+    }
+  },
+  {
+    "name": "Grunge Concert",
+    "request_context": {
+      "occasion": "indie rock concert",
+      "weather": {
+        "temperature_c": 9,
+        "conditions": "drizzle",
+        "indoor_outdoor": "indoor venue, outdoor line"
+      },
+      "preferences": {
+        "vibe": "undone and cool"
+      },
+      "constraints": {
+        "time_of_day": "night",
+        "activity_level": "standing for hours"
+      },
+      "location_context": {
+        "city": "Seattle",
+        "dress_norm": "anything goes"
+      }
+    },
+    "user_query": "Grunge vibes, I'll be standing in a pit.",
+    "profile": {
+      "body_style_essence": "natural",
+      "color_season": "Winter Cool",
+      "aesthetic_keywords": [
+        "Grunge"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Grunge",
+      "occasion": "social_evening"
+    }
+  },
+  {
+    "name": "Garden Wedding Guest",
+    "request_context": {
+      "occasion": "garden wedding",
+      "weather": {
+        "temperature_c": 24,
+        "conditions": "sunny",
+        "indoor_outdoor": "outdoor"
+      },
+      "preferences": {
+        "vibe": "romantic and soft"
+      },
+      "constraints": {
+        "time_of_day": "afternoon",
+        "activity_level": "standing, grass lawn"
+      },
+      "location_context": {
+        "city": "Charleston",
+        "dress_norm": "semi-formal"
+      }
+    },
+    "user_query": "Something romantic for a garden wedding, I'll be on grass all day.",
+    "profile": {
+      "body_style_essence": "wave",
+      "color_season": "Summer Cool",
+      "aesthetic_keywords": [
+        "Coquette"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Coquette",
+      "occasion": "formal"
+    }
+  },
+  {
+    "name": "Black-Tie Gala",
+    "request_context": {
+      "occasion": "charity gala",
+      "weather": {
+        "temperature_c": 5,
+        "conditions": "clear, cold",
+        "indoor_outdoor": "indoor"
+      },
+      "preferences": {
+        "vibe": "elegant and timeless"
+      },
+      "constraints": {
+        "time_of_day": "night",
+        "activity_level": "seated dinner, some dancing"
+      },
+      "location_context": {
+        "city": "New York",
+        "dress_norm": "black tie"
+      }
+    },
+    "user_query": "My first black-tie event. Timeless, not trendy.",
+    "profile": {
+      "body_style_essence": "straight",
+      "color_season": "Winter Cool",
+      "aesthetic_keywords": [
+        "Old Money"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Old Money",
+      "occasion": "formal"
+    }
+  },
+  {
+    "name": "Startup Job Interview",
+    "request_context": {
+      "occasion": "job interview at a tech startup",
+      "weather": {
+        "temperature_c": 18,
+        "conditions": "clear",
+        "indoor_outdoor": "indoor"
+      },
+      "preferences": {
+        "vibe": "capable and modern"
+      },
+      "constraints": {
+        "time_of_day": "morning",
+        "activity_level": "sitting, office tour"
+      },
+      "location_context": {
+        "city": "San Francisco",
+        "dress_norm": "smart casual"
+      }
+    },
+    "user_query": "I want to look sharp but not like I'm interviewing at a bank.",
+    "profile": {
+      "body_style_essence": "natural",
+      "color_season": "Autumn Warm",
+      "aesthetic_keywords": [
+        "Minimalist"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Minimalist",
+      "occasion": "work"
+    }
+  },
+  {
+    "name": "Sneaker Launch",
+    "request_context": {
+      "occasion": "limited sneaker release event",
+      "weather": {
+        "temperature_c": 16,
+        "conditions": "clear",
+        "indoor_outdoor": "mixed"
+      },
+      "preferences": {
+        "vibe": "hype but tasteful"
+      },
+      "constraints": {
+        "time_of_day": "afternoon",
+        "activity_level": "standing in line"
+      },
+      "location_context": {
+        "city": "Chicago",
+        "dress_norm": "streetwear crowd"
+      }
+    },
+    "user_query": "Full street fashion fit for a sneaker launch.",
+    "profile": {
+      "body_style_essence": "straight",
+      "color_season": "Summer Cool",
+      "aesthetic_keywords": [
+        "Streetwear"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Streetwear",
+      "occasion": "daytime_casual"
+    }
+  },
+  {
+    "name": "Beach Vacation Dinner",
+    "request_context": {
+      "occasion": "seaside dinner on vacation",
+      "weather": {
+        "temperature_c": 27,
+        "conditions": "humid, breezy",
+        "indoor_outdoor": "outdoor terrace"
+      },
+      "preferences": {
+        "vibe": "sun-kissed and relaxed"
+      },
+      "constraints": {
+        "time_of_day": "evening",
+        "activity_level": "seated dinner"
+      },
+      "location_context": {
+        "city": "Tulum",
+        "dress_norm": "resort casual"
+      }
+    },
+    "user_query": "Dinner by the beach on vacation, I want to feel effortless.",
+    "profile": {
+      "body_style_essence": "wave",
+      "color_season": "Spring Warm",
+      "aesthetic_keywords": [
+        "Boho"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Boho",
+      "occasion": "travel"
+    }
+  },
+  {
+    "name": "Airport to Client Meeting",
+    "request_context": {
+      "occasion": "flight then a client meeting",
+      "weather": {
+        "temperature_c": 15,
+        "conditions": "clear",
+        "indoor_outdoor": "mostly indoor"
+      },
+      "preferences": {
+        "vibe": "polished and practical"
+      },
+      "constraints": {
+        "time_of_day": "morning",
+        "activity_level": "flying 3 hours, then meeting"
+      },
+      "location_context": {
+        "city": "Toronto",
+        "dress_norm": "business casual"
+      }
+    },
+    "user_query": "I land and go straight into a client meeting.",
+    "profile": {
+      "body_style_essence": "straight",
+      "color_season": "Autumn Warm",
+      "aesthetic_keywords": [
+        "Corporate Chic"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Corporate Chic",
+      "occasion": "travel"
+    }
+  },
+  {
+    "name": "Apres-Ski Evening",
+    "request_context": {
+      "occasion": "apres-ski drinks at a lodge",
+      "weather": {
+        "temperature_c": -6,
+        "conditions": "snowy",
+        "indoor_outdoor": "mostly indoor"
+      },
+      "preferences": {
+        "vibe": "cozy and chic"
+      },
+      "constraints": {
+        "time_of_day": "evening",
+        "activity_level": "walking in snow, lounging"
+      },
+      "location_context": {
+        "city": "Aspen",
+        "dress_norm": "mountain casual"
+      }
+    },
+    "user_query": "Apres-ski at the lodge, warm but still chic.",
+    "profile": {
+      "body_style_essence": "wave",
+      "color_season": "Winter Cool",
+      "aesthetic_keywords": [
+        "Scandi"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Scandi",
+      "occasion": "weather_driven"
+    }
+  },
+  {
+    "name": "Country Music Festival",
+    "request_context": {
+      "occasion": "outdoor country music festival",
+      "weather": {
+        "temperature_c": 29,
+        "conditions": "hot, dusty",
+        "indoor_outdoor": "outdoor"
+      },
+      "preferences": {
+        "vibe": "fun western"
+      },
+      "constraints": {
+        "time_of_day": "daytime",
+        "activity_level": "walking and standing all day"
+      },
+      "location_context": {
+        "city": "Nashville",
+        "dress_norm": "festival casual"
+      }
+    },
+    "user_query": "Western-inspired but not a costume, it's going to be hot and dusty.",
+    "profile": {
+      "body_style_essence": "natural",
+      "color_season": "Autumn Warm",
+      "aesthetic_keywords": [
+        "Boho"
+      ]
+    },
+    "tags": {
+      "aesthetic": "western",
+      "occasion": "daytime_casual"
+    }
+  },
+  {
+    "name": "Pilates Then Coffee",
+    "request_context": {
+      "occasion": "pilates class then coffee with a friend",
+      "weather": {
+        "temperature_c": 17,
+        "conditions": "clear",
+        "indoor_outdoor": "mixed"
+      },
+      "preferences": {
+        "vibe": "sleek and sporty"
+      },
+      "constraints": {
+        "time_of_day": "morning",
+        "activity_level": "workout then sitting"
+      },
+      "location_context": {
+        "city": "Austin",
+        "dress_norm": "casual"
+      }
+    },
+    "user_query": "Pilates then coffee, I don't want to look like I just left the gym.",
+    "profile": {
+      "body_style_essence": "wave",
+      "color_season": "Summer Cool",
+      "aesthetic_keywords": [
+        "Athleisure"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Athleisure",
+      "occasion": "daytime_casual"
+    }
+  },
+  {
+    "name": "Theater Night",
+    "request_context": {
+      "occasion": "theater show and late dinner",
+      "weather": {
+        "temperature_c": 8,
+        "conditions": "clear, chilly",
+        "indoor_outdoor": "indoor"
+      },
+      "preferences": {
+        "vibe": "effortless and elegant"
+      },
+      "constraints": {
+        "time_of_day": "night",
+        "activity_level": "seated"
+      },
+      "location_context": {
+        "city": "Chicago",
+        "dress_norm": "smart"
+      }
+    },
+    "user_query": "I want to look very Parisian for a night at the theater.",
+    "profile": {
+      "body_style_essence": "wave",
+      "color_season": "Summer Cool",
+      "aesthetic_keywords": [
+        "Minimalist"
+      ]
+    },
+    "tags": {
+      "aesthetic": "parisian chic",
+      "occasion": "social_evening"
+    }
+  },
+  {
+    "name": "College Football Tailgate",
+    "request_context": {
+      "occasion": "tailgate before a college football game",
+      "weather": {
+        "temperature_c": 7,
+        "conditions": "windy, cold",
+        "indoor_outdoor": "outdoor"
+      },
+      "preferences": {
+        "vibe": "spirited and classic"
+      },
+      "constraints": {
+        "time_of_day": "afternoon",
+        "activity_level": "standing outside for hours"
+      },
+      "location_context": {
+        "city": "Ann Arbor",
+        "dress_norm": "casual"
+      }
+    },
+    "user_query": "Preppy tailgate look that keeps me warm outside for hours.",
+    "profile": {
+      "body_style_essence": "straight",
+      "color_season": "Autumn Warm",
+      "aesthetic_keywords": [
+        "Preppy"
+      ]
+    },
+    "tags": {
+      "aesthetic": "Preppy",
+      "occasion": "weather_driven"
+    }
   }
 ]

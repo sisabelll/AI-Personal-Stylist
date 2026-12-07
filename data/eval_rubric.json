@@ -1,0 +1,32 @@
+[
+  {
+    "id": "cohesion",
+    "name": "Cohesion",
+    "pass_test": "Every piece shares at least one link (color, fabric weight, or formality) with another piece; nothing looks borrowed from a different outfit."
+  },
+  {
+    "id": "occasion_fit",
+    "name": "Occasion fit",
+    "pass_test": "Someone at this event, at this time, in this weather, would be neither over- nor under-dressed, nor uncomfortable (no suede in rain, no stilettos for a walking day)."
+  },
+  {
+    "id": "aesthetic_fidelity",
+    "name": "Aesthetic fidelity",
+    "pass_test": "Someone who knows the requested aesthetic would recognize it from at least two signature elements (silhouette, key pieces, fabrics), not from one accessory."
+  },
+  {
+    "id": "color_harmony",
+    "name": "Color harmony for the season",
+    "pass_test": "Colors near the face match the season on all three axes: warm or cool, light or deep, soft or bright. Overall contrast fits the season (e.g. low for Summer, high for Winter)."
+  },
+  {
+    "id": "proportion",
+    "name": "Proportion for the body type",
+    "pass_test": "The silhouette follows the body type's core line: straight = clean, structured, simple lines; wave = defined waist, soft fluid fabrics, interest on top; natural = relaxed, unstructured, textured, longer lengths."
+  },
+  {
+    "id": "point_of_view",
+    "name": "Point of view",
+    "pass_test": "You can name the outfit's idea in a few words, and there's one deliberate focal point. It's not just a list of safe basics."
+  }
+]
