@@ -1,80 +1,85 @@
+"""Unattended stylist eval: generate runs, then judge two runs side by side.
+
+    python -m tests.run_evals --generate <label> [--limit N] [--data <snapshot.json>]
+    python -m tests.run_evals --compare <baseline.json> <candidate.json>
+
+Plan: docs/superpowers/plans/2026-12-07-stylist-eval-harness.md
+"""
+import copy
 import json
-import argparse
-import pprint
-from services.client import OpenAIClient
+import subprocess
+from datetime import datetime
+from pathlib import Path
+
 from workflow.manager import ConversationManager
-from services.storage import DataLoader
 
-def run_golden_tests():
-    """Run golden test cases and score the LLM outputs."""
-    base_dir = '.'
-    data = DataLoader(base_dir)
-    client = OpenAIClient()
+OUT_DIR = Path("test_results")
+BASE_PROFILE = {"id": "eval", "wear_preference": "Unisex", "preferences": {}}
 
-    if client.client is None:
-        print('OPENAI_API_KEY not set — cannot run golden tests with LLM.')
-        return
 
-    test_cases = data.golden_test_cases
+def _load(path):
+    with open(path) as f:
+        return json.load(f)
+
+
+def _git_sha() -> str:
+    try:
+        out = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=True)
+        return out.stdout.strip()
+    except Exception:
+        return "unknown"
+
+
+def _stamp() -> str:
+    return datetime.now().strftime("%Y%m%d-%H%M%S")
+
+
+# ---------------------------------------------------------------- generator
+
+class _NoCatalog:
+    """Product image search is irrelevant to outfit quality; skip the network."""
+
+    def search_products_parallel(self, items):
+        return {}
+
+
+def build_profile(case: dict) -> dict:
+    profile = copy.deepcopy(BASE_PROFILE)
+    overrides = dict(case.get("profile") or {})
+    keywords = overrides.pop("aesthetic_keywords", None)
+    profile.update(overrides)
+    if keywords:
+        profile["preferences"]["aesthetic_keywords"] = keywords
+    return profile
+
+
+def generate_run(cases, label, client, style_rules, samples=2, out_dir=OUT_DIR,
+                 manager_cls=ConversationManager, storage=None, user_id=None, meta_extra=None) -> Path:
     results = []
+    for case in cases:
+        profile = build_profile(case)
+        if user_id:
+            profile["id"] = user_id
+        case_samples = []
+        for i in range(samples):
+            # A fresh manager per sample: _smart_update merges context across sessions.
+            manager = manager_cls(client, profile, style_rules, storage=storage, dev_mode=False)
+            manager.catalog = _NoCatalog()
+            try:
+                rec = manager.start_new_session(case["request_context"], case.get("user_query", ""), use_cache=False)
+                case_samples.append({"recommendation": rec})
+                status = "ok"
+            except Exception as e:
+                case_samples.append({"error": f"{type(e).__name__}: {e}"})
+                status = f"ERROR {type(e).__name__}"
+            print(f"[{label}] {case['name']} #{i}: {status}", flush=True)
+        results.append({"case": case["name"], "samples": case_samples})
 
-    # Select user profile if it's a list
-    selected_profile = data.user_profile
-    if isinstance(data.user_profile, list):
-        print("Available user profiles:")
-        for i, profile in enumerate(data.user_profile):
-            print(f"{i}: {profile.get('name', 'Unknown')}")
-        try:
-            choice = int(input("Choose a user profile (index): "))
-            selected_profile = data.user_profile[choice]
-        except (ValueError, IndexError):
-            print("Invalid choice, using first profile.")
-            selected_profile = data.user_profile[0]
-
-    # Initialize conversation manager
-    manager = ConversationManager(
-        client, 
-        selected_profile, 
-        data.style_rules, 
-        data.request_context
-    )
-
-    for case in test_cases[:2]:
-        print(f"#### Request context: {case['name']} ####") # 1. Start Session (The Manager handles Interpretation internally)
-        initial_user_query = case.get('user_query', 'Recommend me a suitable outfit.')
-        recommendation_1 = manager.start_new_session(case['request_context'], initial_user_query)
-        print('\nInitial Recommendation:')
-        pprint(recommendation_1)
-
-        # 2. Simulate User Feedback
-        user_followup = input("Enter your feedback: ")
-        print(f"\nUser says: '{user_followup}'")
-        
-        # 3. Refine Session (The Manager handles State Merging internally)
-        recommendation_2 = manager.refine_session(user_followup)
-        print('\nRefined Recommendation:')
-        pprint(recommendation_2)
-
-        # Refine once more
-        user_followup2 = input("Enter your second feedback: ")
-        print(f"\nUser says: '{user_followup2}'")
-        recommendation_3 = manager.refine_session(user_followup2)
-
-        print('\nRefined Recommendation (2nd):')
-        pprint(recommendation_3)
-        results.append({
-            "case": case['name'],
-            "initial": recommendation_1,
-            "refined": recommendation_2,
-            "refined_again": recommendation_3
-        })
-
-    # Save results to results.json
-    with open('test_results/results.json', 'w') as f:
-        json.dump(results, f, indent=2)
-    print(f'\nSaved {len(results)} results to test_results/results.json')
-
-    return results
-
-if __name__ == '__main__':
-    run_golden_tests()
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    meta = {"label": label, "created": datetime.now().isoformat(timespec="seconds"),
+            "git_sha": _git_sha(), "n_cases": len(cases), "samples": samples, **(meta_extra or {})}
+    path = out_dir / f"{_stamp()}_{label}.json"
+    with open(path, "w") as f:
+        json.dump({"meta": meta, "results": results}, f, indent=2, ensure_ascii=False, default=str)
+    return path
