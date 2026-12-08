@@ -35,8 +35,8 @@ class Config:
 
     # --- OpenAI (The Brain) ---
     OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-    OPENAI_MODEL_SMART = "gpt-4o-2024-08-06" # For Stylist & Complex Logic
-    OPENAI_MODEL_FAST = "gpt-4o-mini"        # For Classifier & Interpreter
+    OPENAI_MODEL_SMART = "gpt-4.1-2025-04-14"      # For Stylist & Complex Logic
+    OPENAI_MODEL_FAST = "gpt-4.1-mini-2025-04-14"  # For Classifier & Interpreter
 
     # --- Tavily (The Researcher) ---
     TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")

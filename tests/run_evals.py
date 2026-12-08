@@ -176,7 +176,7 @@ def generate_run(cases, label, client, style_rules, samples=2, out_dir=OUT_DIR,
 
 # ---------------------------------------------------------------- judge
 
-JUDGE_MODEL = "gpt-4o-2024-08-06"
+JUDGE_MODEL = "gpt-5.4-mini-2026-03-17"  # a different model than the stylist; keep fixed across every comparison
 
 JUDGE_SYSTEM = """You are a senior fashion editor judging two outfit recommendations for the same request.
 Decide using the rubric below, applying each criterion's pass test. When criteria conflict, weigh them in

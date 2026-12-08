@@ -35,6 +35,10 @@ class OpenAIClient:
             "temperature": temperature,
             "max_tokens": max_tokens,
         }
+        if model.startswith("gpt-5"):
+            # reasoning models: fixed temperature, and hidden reasoning counts against the token limit
+            del params["temperature"]
+            params["max_completion_tokens"] = max(params.pop("max_tokens"), 16000)
 
         if json_mode and not response_model:
             params["response_format"] = {"type": "json_object"}
