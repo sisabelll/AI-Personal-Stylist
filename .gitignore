@@ -17,3 +17,6 @@ snapshots/
 
 # Claude local settings
 .claude/
+
+# eval runs stay local: snapshots and run files can echo the personal inspiration graph
+test_results/
