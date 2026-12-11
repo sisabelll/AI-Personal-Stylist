@@ -3,7 +3,7 @@ import os
 from core.schemas import StyleResearchDoc
 from services.search_tool import SearchTool
 from services.client import OpenAIClient
-from core.config import get_logger
+from core.config import Config, get_logger
 
 logger = get_logger(__name__)
 
@@ -44,7 +44,7 @@ class StyleResearcherAgent:
         try:
             # 3. Call the LLM
             response = self.client.call_api(
-                model="gpt-4o-mini",
+                model=Config.OPENAI_MODEL_FAST,
                 messages=[
                     {"role": "system", "content": "You are a precise data cleaning assistant."},
                     {"role": "user", "content": prompt}
@@ -117,7 +117,7 @@ class StyleResearcherAgent:
         """
         messages = [{"role": "system", "content": prompt}]
         result = self.client.call_api(
-            model='gpt-4o-2024-08-06', 
+            model=Config.OPENAI_MODEL_SMART,
             messages=messages, 
             temperature=0.5, # Mid-temp is good for summarization
             response_model=StyleResearchDoc
